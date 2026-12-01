@@ -23,27 +23,12 @@ import {
     ApplicationCommandOptionType,
     MessageFlags,
 } from "discord.js";
-import { readUserFile, writeUserFile } from "../../utils/dataManager";
+import { readUserFile, updateRecord } from "../../utils/dataManager";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// Read the list of dispatch keys (e.g. "yuri kiss") this user has opted out
-// of. Defaults to empty array — we never want callers to deal with undefined.
-function getUserDisabledCommands(userId: string): string[] {
-    return readUserFile(userId).disabled_commands ?? [];
+async function getUserDisabledCommands(id: string): Promise<string[]> {
+    return (await readUserFile(id)).disabled_commands ?? [];
 }
 
-// Whole-list replace. Same read-merge-write dance as the reaction prefs:
-// the disabled_commands slot lives next to identity/reactions and we don't
-// want to clobber siblings.
-function setUserDisabledCommands(userId: string, list: string[]): void {
-    const file = readUserFile(userId);
-    writeUserFile(userId, { ...file, disabled_commands: list });
-}
-
-// Render the user's current opt-outs as an embed. Same three-state colour
-// scheme as /admin reactions for visual consistency — red/green/yellow tells
-// you at a glance what shape your prefs are in.
 function buildStatusEmbed(
     userId: string,
     displayName: string,
@@ -152,7 +137,7 @@ export default {
         const all: string[] = client.toggleableCommands ?? [];
         const sub = interaction.options.getSubcommand();
         const focused = interaction.options.getFocused().toLowerCase();
-        const disabled = getUserDisabledCommands(interaction.user.id);
+        const disabled = await getUserDisabledCommands(interaction.user.id);
 
         let candidates: string[] = [];
 
@@ -184,7 +169,7 @@ export default {
         // ── status ────────────────────────────────────────────────────────
         // Read-only view. Renders the embed with current state and bails.
         if (sub === "status") {
-            const disabled = getUserDisabledCommands(interaction.user.id);
+            const disabled = await getUserDisabledCommands(interaction.user.id);
             const embed = buildStatusEmbed(
                 interaction.user.id,
                 interaction.user.displayName,
@@ -199,18 +184,16 @@ export default {
         }
 
         const command = interaction.options.getString("command", true);
-        const disabled = getUserDisabledCommands(interaction.user.id);
 
         // ── disable ───────────────────────────────────────────────────────
         // "All" replaces the list with the master set; single-command disable
         // appends and dedupes via Set so re-disabling is harmless.
         if (sub === "disable") {
-            const newList =
-                command === "All"
+            await updateRecord("user", interaction.user.id, (data) => {
+                data.disabled_commands = command === "All"
                     ? [...all]
-                    : Array.from(new Set([...disabled, command]));
-
-            setUserDisabledCommands(interaction.user.id, newList);
+                    : [...new Set([...(data.disabled_commands ?? []), command])];
+            });
 
             // Pluralisation hack: "them" if it's a bulk action, "it" if a
             // single command. Cleaner than templating the noun separately.
@@ -226,10 +209,11 @@ export default {
         // Mirror of disable. "All" empties the list (everything re-enabled);
         // single-command enable filters that name out.
         if (sub === "enable") {
-            const newList =
-                command === "All" ? [] : disabled.filter((c) => c !== command);
-
-            setUserDisabledCommands(interaction.user.id, newList);
+            await updateRecord("user", interaction.user.id, (data) => {
+                data.disabled_commands = command === "All"
+                    ? []
+                    : (data.disabled_commands ?? []).filter((c) => c !== command);
+            });
 
             const label = command === "All" ? "All commands" : `\`${command}\``;
             await interaction.reply({

@@ -19,7 +19,7 @@
 
 import { Message, PartialMessage } from "discord.js";
 import emojiConfigData from "../configs/emoji-config.json" with {type: "json"};
-import { isReactionAllowed } from "./reactionPreferences";
+import { getDisabledReactionTitles } from "./reactionPreferences";
 import chalk from "chalk";
 
 // Shape of one entry in configs/emoji-config.json. JSON imports land as
@@ -189,14 +189,8 @@ export async function processReactionQueue(
             // disabled, bail without reacting. Still honour the 500ms tail
             // by scheduling the next tick — we just drop *this* entry on
             // the floor rather than processing it.
-            if (
-                !isReactionAllowed(
-                    entry.title,
-                    entry.authorId,
-                    guildId,
-                    entry.systemId,
-                )
-            ) {
+            const disabled = await getDisabledReactionTitles(entry.authorId, guildId, entry.systemId);
+            if (disabled.has(entry.title)) {
                 isProcessing = false;
                 if (queue.length > 0)
                     setTimeout(() => processReactionQueue(queue), 500);

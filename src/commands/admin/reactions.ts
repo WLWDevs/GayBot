@@ -162,7 +162,7 @@ export default {
 
         const sub = interaction.options.getSubcommand();
         const focused = interaction.options.getFocused().toLowerCase();
-        const prefs = getGuildReactionPrefs(interaction.guildId);
+        const prefs = await getGuildReactionPrefs(interaction.guildId);
 
         let candidates: string[] = [];
 
@@ -233,7 +233,7 @@ export default {
         // ── status ────────────────────────────────────────────────────────
         // Read-only view. No state mutation, just hand back the embed.
         if (sub === "status") {
-            const prefs = getGuildReactionPrefs(guildId);
+            const prefs = await getGuildReactionPrefs(guildId);
             const embed = buildStatusEmbed(
                 prefs,
                 interaction.guild?.name ?? guildId,
@@ -255,9 +255,9 @@ export default {
         // single-title disable.
         if (sub === "disable") {
             if (reaction === "All") {
-                disableAllGuildReactions(guildId);
+                await disableAllGuildReactions(guildId);
             } else {
-                disableGuildEmojis(guildId, [reaction]);
+                await disableGuildEmojis(guildId, [reaction]);
             }
 
             // Reply text leans on the same emoji+title format as the embed
@@ -279,9 +279,9 @@ export default {
         // need an else here — if we got past disable, we're in enable.
         if (sub === "enable") {
             if (reaction === "All") {
-                enableAllGuildReactions(guildId);
+                await enableAllGuildReactions(guildId);
             } else {
-                enableGuildEmojis(guildId, [reaction]);
+                await enableGuildEmojis(guildId, [reaction]);
             }
 
             const label =

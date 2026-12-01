@@ -9,7 +9,9 @@ import {
     EmbedBuilder,
     ApplicationCommandOptionType,
 } from "discord.js";
-import kissGifs from "../../configs/yuri/kiss.json" with {type: "json"};
+import { commandGifs } from "../../configs/commandGifs.ts";
+
+const kissGifs = commandGifs.kiss;
 
 // One of three yuri-flavoured commands (kiss/hug/boop). They all share the
 // top-level /yuri name, so commandHandler.ts merges them into a single
@@ -47,8 +49,6 @@ export default {
         if (!interaction.isChatInputCommand()) return;
 
         const targetUser = interaction.options.getUser("target", true);
-        // Pick one at random from the curated list in configs/yuri/kiss.json.
-        // If you want to add or replace gifs, that's the only file to touch.
         const gif = kissGifs[Math.floor(Math.random() * kissGifs.length)];
 
         const embed = new EmbedBuilder()

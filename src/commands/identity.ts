@@ -212,7 +212,7 @@ export default {
                 return;
             }
 
-            const updated = setIdentity(interaction.user.id, {
+            const updated = await setIdentity(interaction.user.id, {
                 pronouns,
                 gender,
                 sexuality,
@@ -239,7 +239,7 @@ export default {
         // View your own profile. Same render path as `get`, but skips
         // the user-mention plumbing because the invoker is the subject.
         if (sub === "me") {
-            const data = getIdentity(interaction.user.id);
+            const data = await getIdentity(interaction.user.id);
 
             if (!data) {
                 await interaction.reply({
@@ -284,7 +284,7 @@ export default {
                 return;
             }
 
-            const data = getIdentity(targetUser.id);
+            const data = await getIdentity(targetUser.id);
 
             if (!data) {
                 await interaction.reply({
@@ -316,7 +316,7 @@ export default {
         // first place, which we surface as a friendlier message than
         // a silent success.
         if (sub === "clear") {
-            const deleted = clearIdentity(interaction.user.id);
+            const deleted = await clearIdentity(interaction.user.id);
 
             if (!deleted) {
                 await interaction.reply({

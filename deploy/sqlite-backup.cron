@@ -1,0 +1,3 @@
+# Install in the bot service account's crontab. Adjust PATH for Deno and AWS CLI.
+PATH=/usr/local/bin:/usr/bin:/bin
+15 3 * * * cd /srv/bot/GayBot && flock -n data/sqlite-backup.lock deno task db:backup >> logs/sqlite-backup.log 2>&1

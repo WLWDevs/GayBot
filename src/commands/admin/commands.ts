@@ -20,25 +20,12 @@ import {
     PermissionFlagsBits,
     MessageFlags,
 } from "discord.js";
-import { readGuildFile, writeGuildFile } from "../../utils/dataManager";
+import { readGuildFile, updateRecord } from "../../utils/dataManager";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// Guild-scoped read/write helpers — parallel to the user versions in
-// /user commands. Both hit dataManager but against different files
-// (guilds/{id}.json instead of users/{id}.json).
-function getGuildDisabledCommands(guildId: string): string[] {
-    return readGuildFile(guildId).disabled_commands ?? [];
+async function getGuildDisabledCommands(id: string): Promise<string[]> {
+    return (await readGuildFile(id)).disabled_commands ?? [];
 }
 
-// Whole-list replace, read-merge-write to keep the `reactions` slot intact.
-function setGuildDisabledCommands(guildId: string, list: string[]): void {
-    const file = readGuildFile(guildId);
-    writeGuildFile(guildId, { ...file, disabled_commands: list });
-}
-
-// Status embed for the server. Same three-state colour scheme as the user
-// version for visual consistency: red/green/yellow.
 function buildStatusEmbed(
     guildName: string,
     disabled: string[],
@@ -146,7 +133,7 @@ export default {
         const all: string[] = client.toggleableCommands ?? [];
         const sub = interaction.options.getSubcommand();
         const focused = interaction.options.getFocused().toLowerCase();
-        const disabled = getGuildDisabledCommands(interaction.guildId);
+        const disabled = await getGuildDisabledCommands(interaction.guildId);
 
         let candidates: string[] = [];
 
@@ -206,7 +193,7 @@ export default {
         // object doesn't have a cached name (rare, but can happen right
         // after join before the guild create event lands).
         if (sub === "status") {
-            const disabled = getGuildDisabledCommands(guildId);
+            const disabled = await getGuildDisabledCommands(guildId);
             const embed = buildStatusEmbed(
                 interaction.guild?.name ?? guildId,
                 disabled,
@@ -220,18 +207,16 @@ export default {
         }
 
         const command = interaction.options.getString("command", true);
-        const disabled = getGuildDisabledCommands(guildId);
 
         // ── disable ───────────────────────────────────────────────────────
         // "All" replaces the list wholesale with the master toggleable set;
         // single-command disable appends via Set so re-disabling is a no-op.
         if (sub === "disable") {
-            const newList =
-                command === "All"
+            await updateRecord("guild", guildId, (data) => {
+                data.disabled_commands = command === "All"
                     ? [...all]
-                    : Array.from(new Set([...disabled, command]));
-
-            setGuildDisabledCommands(guildId, newList);
+                    : [...new Set([...(data.disabled_commands ?? []), command])];
+            });
 
             const label = command === "All" ? "All commands" : `\`${command}\``;
             await interaction.reply({
@@ -245,10 +230,11 @@ export default {
         // Mirror of disable. "All" empties the list; single-command enable
         // filters that name out.
         if (sub === "enable") {
-            const newList =
-                command === "All" ? [] : disabled.filter((c) => c !== command);
-
-            setGuildDisabledCommands(guildId, newList);
+            await updateRecord("guild", guildId, (data) => {
+                data.disabled_commands = command === "All"
+                    ? []
+                    : (data.disabled_commands ?? []).filter((c) => c !== command);
+            });
 
             const label = command === "All" ? "All commands" : `\`${command}\``;
             await interaction.reply({

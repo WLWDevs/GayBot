@@ -45,10 +45,10 @@ async function tryResolveSystem(discordUserId: string): Promise<string | null> {
 
 // What the user effectively has disabled right now: their own opt-outs plus
 // whatever the system-level file says, de-duped.
-function mergedDisabled(userId: string, systemId: string | null): string[] {
-    const user = getUserReactionPrefs(userId).disabled_emojis;
+async function mergedDisabled(userId: string, systemId: string | null): Promise<string[]> {
+    const user = (await getUserReactionPrefs(userId)).disabled_emojis;
     if (!systemId) return [...user];
-    const system = getSystemReactionPrefs(systemId).disabled_emojis;
+    const system = (await getSystemReactionPrefs(systemId)).disabled_emojis;
     return Array.from(new Set([...user, ...system]));
 }
 
@@ -159,7 +159,7 @@ export default {
         // otherwise /enable autocomplete would miss stuff the system had
         // already disabled and they'd be confused about why it isn't there.
         const systemId = await tryResolveSystem(interaction.user.id);
-        const disabled = mergedDisabled(interaction.user.id, systemId);
+        const disabled = await mergedDisabled(interaction.user.id, systemId);
 
         let candidates: string[] = [];
 
@@ -192,7 +192,7 @@ export default {
 
         // ── status ────────────────────────────────────────────────────────
         if (sub === "status") {
-            const disabled = mergedDisabled(userId, systemId);
+            const disabled = await mergedDisabled(userId, systemId);
             const embed = buildStatusEmbed(
                 disabled,
                 interaction.user.displayName,
@@ -212,11 +212,11 @@ export default {
         // ── disable ───────────────────────────────────────────────────────
         if (sub === "disable") {
             if (reaction === "All") {
-                disableAllUserReactions(userId);
-                if (systemId) disableAllSystemReactions(systemId);
+                await disableAllUserReactions(userId);
+                if (systemId) await disableAllSystemReactions(systemId);
             } else {
-                disableUserEmojis(userId, [reaction]);
-                if (systemId) disableSystemEmojis(systemId, [reaction]);
+                await disableUserEmojis(userId, [reaction]);
+                if (systemId) await disableSystemEmojis(systemId, [reaction]);
             }
 
             const scopeNote = systemId
@@ -233,11 +233,11 @@ export default {
         // ── enable ────────────────────────────────────────────────────────
         if (sub === "enable") {
             if (reaction === "All") {
-                enableAllUserReactions(userId);
-                if (systemId) enableAllSystemReactions(systemId);
+                await enableAllUserReactions(userId);
+                if (systemId) await enableAllSystemReactions(systemId);
             } else {
-                enableUserEmojis(userId, [reaction]);
-                if (systemId) enableSystemEmojis(systemId, [reaction]);
+                await enableUserEmojis(userId, [reaction]);
+                if (systemId) await enableSystemEmojis(systemId, [reaction]);
             }
 
             const scopeNote = systemId

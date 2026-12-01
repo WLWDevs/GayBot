@@ -1,0 +1,67 @@
+version: 1
+gif_base: "https://api.gaybot.site/gifs"
+
+[general_commands]
+path: "/boop"
+boop: [
+    {
+        name: "1.gif"
+        source: "Unknown"
+    }
+]
+
+[yuri_commands]
+hug: {
+    path: "/hug",
+    files: [
+        {
+            name: "1.gif",
+            source: "K-On!"
+        },
+        {
+            name: "2.gif",
+            source: "Sound Euphonium"
+        },
+        {
+            name: "3.gif",
+            source: "Yuru Yuri"
+        }
+    ]
+}
+kiss: {
+    path: "/yuri",
+    files: [
+        {
+            name: "1.gif",
+            source: "Sakura Trick"
+        },
+        {
+            name: "2.gif",
+            source: "The Magical Revolution of the Reincarnated Princess"
+        },
+        {
+            name: "3.gif",
+            source: "Yuri Kuma Arashi"
+        },
+        {
+            name: "4.gif",
+            source: "Genshin Impact / @nomianims"
+        },
+        {
+            name: "5.gif",
+            source: "Samurai Flamenco"
+        },
+        {
+            name: "6.gif",
+            source: "This Monster Wants to Eat Me"
+        },
+        {
+            name: "7.gif",
+            source: "Bloom Into You"
+        },
+        {
+            name: "8.gif",
+            source: "Citrus"
+        }
+    ]
+}

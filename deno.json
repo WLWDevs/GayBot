@@ -5,11 +5,19 @@
     "version": "3.2.0",
     "tasks": {
         "start": "deno run --sloppy-imports --watch --allow-net --allow-run --allow-ffi --allow-sys --allow-env --allow-read --allow-write=./data,./logs --env-file=.env src/shard.ts",
-        "format": "prettier --write \"**/*.{ts,js,mjs,cjs,json,md}\""
+        "format": "prettier --write \"**/*.{ts,js,mjs,cjs,json,md}\"",
+        "db:migrate": "deno run --allow-read=drizzle,data --allow-write=data scripts/migrate-db.ts",
+        "db:import": "deno run --allow-read=data --allow-write=data scripts/import-json.ts",
+        "db:backup": "deno run --no-config --env-file=.env.backup --allow-env --allow-run=aws --allow-read --allow-write scripts/backup-db.ts",
+        "db:decrypt": "deno run --no-config --env-file=.env.backup --allow-env=BACKUP_KEY_BASE64 --allow-read --allow-write scripts/decrypt-db.ts"
     },
     "minimumDependencyAge": 0,
     "imports": {
         "prettier": "npm:prettier@3.10.1",
+        "drizzle-orm": "npm:drizzle-orm@1.0.0-rc.6",
+        "drizzle-orm/sqlite-core": "npm:drizzle-orm@1.0.0-rc.6/sqlite-core",
+        "drizzle-orm/node-sqlite": "npm:drizzle-orm@1.0.0-rc.6/node-sqlite",
+        "drizzle-orm/node-sqlite/migrator": "npm:drizzle-orm@1.0.0-rc.6/node-sqlite/migrator",
         "chalk": "npm:chalk@6.0.1",
         "discord.js": "npm:discord.js@14.28.1",
         "gifenc": "npm:gifenc@1.0.3/dist/gifenc.esm.js",

@@ -93,43 +93,43 @@ export default {
             // out of sync; bail silently rather than confuse the user.
             if (!command) return;
 
-            // The opt-out gate only applies to things explicitly marked
-            // toggle: true (the yuri stuff etc.). Utility commands like
-            // /ping or /help should never be silently disabled.
-            if (command.toggle) {
-                const key = getSubcommandKey(interaction);
-
-                // Guild bans win — if the server has turned this off, no
-                // one in it gets to use it, regardless of target.
-                if (interaction.guildId) {
-                    const guildData = readGuildFile(interaction.guildId);
-                    if (guildData.disabled_commands?.includes(key)) {
-                        await interaction.reply({
-                            content:
-                                "❌ This command has been disabled in this server.",
-                            flags: MessageFlags.Ephemeral,
-                        });
-                        return;
-                    }
-                }
-
-                // Individual opt-outs. Only matters for commands that
-                // aim at a user ('target' option); self-targeting
-                // commands don't hit this branch.
-                const targetUser = interaction.options.getUser("target");
-                if (targetUser) {
-                    const targetData = readUserFile(targetUser.id);
-                    if (targetData.disabled_commands?.includes(key)) {
-                        await interaction.reply({
-                            content: `❌ ${targetUser} has disabled this command.`,
-                            flags: MessageFlags.Ephemeral,
-                        });
-                        return;
-                    }
-                }
-            }
-
             try {
+                // The opt-out gate only applies to things explicitly marked
+                // toggle: true (the yuri stuff etc.). Utility commands like
+                // /ping or /help should never be silently disabled.
+                if (command.toggle) {
+                    const key = getSubcommandKey(interaction);
+
+                    // Guild bans win — if the server has turned this off, no
+                    // one in it gets to use it, regardless of target.
+                    if (interaction.guildId) {
+                        const guildData = await readGuildFile(interaction.guildId);
+                        if (guildData.disabled_commands?.includes(key)) {
+                            await interaction.reply({
+                                content:
+                                    "❌ This command has been disabled in this server.",
+                                flags: MessageFlags.Ephemeral,
+                            });
+                            return;
+                        }
+                    }
+
+                    // Individual opt-outs. Only matters for commands that
+                    // aim at a user ('target' option); self-targeting
+                    // commands don't hit this branch.
+                    const targetUser = interaction.options.getUser("target");
+                    if (targetUser) {
+                        const targetData = await readUserFile(targetUser.id);
+                        if (targetData.disabled_commands?.includes(key)) {
+                            await interaction.reply({
+                                content: `❌ ${targetUser} has disabled this command.`,
+                                flags: MessageFlags.Ephemeral,
+                            });
+                            return;
+                        }
+                    }
+                }
+
                 await command.execute(interaction, client);
             } catch (error) {
                 await handleCommandError(error, interaction);
