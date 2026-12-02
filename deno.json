@@ -13,6 +13,7 @@
     },
     "minimumDependencyAge": 0,
     "imports": {
+        "jpcl-lang": "npm:jpcl-lang@2.0.0",
         "prettier": "npm:prettier@3.10.1",
         "drizzle-orm": "npm:drizzle-orm@1.0.0-rc.6",
         "drizzle-orm/sqlite-core": "npm:drizzle-orm@1.0.0-rc.6/sqlite-core",

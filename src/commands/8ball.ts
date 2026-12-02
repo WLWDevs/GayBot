@@ -10,11 +10,11 @@ import {
     ChatInputCommandInteraction,
     EmbedBuilder,
 } from "discord.js";
-import { readJpcl } from "../configs/jpcl.ts";
+import { loadSync } from "jpcl-lang";
 
-const { header: { responses } } = readJpcl<{ responses: string[] }>(
+const { responses } = loadSync(
     new URL("../configs/8ball.jp", import.meta.url),
-);
+) as { responses: string[] };
 
 const botIcon =
     "https://cdn.discordapp.com/avatars/1475380726643032064/c86c2351bcea2dabfca02272b0ee2354.png";

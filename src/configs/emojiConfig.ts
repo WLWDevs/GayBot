@@ -1,12 +1,14 @@
-import { readJpcl } from "./jpcl.ts";
+import { loadSync } from "jpcl-lang";
 
-interface EmojiSection {
+type EmojiSection = {
     emoji: string;
     keywords: string[];
     title?: string;
-}
+};
 
-const { sections } = readJpcl<never, EmojiSection>(new URL("./emoji-config.jp", import.meta.url));
+const sections = loadSync(
+    new URL("./emoji-config.jp", import.meta.url),
+) as Record<string, EmojiSection>;
 export const emojiConfig = Object.entries(sections).map(([name, { title, emoji, keywords }]) => ({
     title: title ?? name,
     emoji,

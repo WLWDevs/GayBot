@@ -15,22 +15,22 @@ import {
     MessageFlags,
 } from "discord.js";
 import { loadImage } from "@napi-rs/canvas";
-import { readJpcl } from "../configs/jpcl.ts";
+import { loadSync } from "jpcl-lang";
 import {
     renderPride,
     type Cutout,
     type Rendered,
 } from "../utils/prideRenderer";
 
-interface FlagEntry {
+type FlagEntry = {
     label: string;
     aliases: string[];
     colours: string[];
-}
+};
 
-const { sections: flags } = readJpcl<never, FlagEntry>(
+const flags = loadSync(
     new URL("../configs/flags.jp", import.meta.url),
-);
+) as Record<string, FlagEntry>;
 
 const botIcon =
     "https://cdn.discordapp.com/avatars/1475380726643032064/c86c2351bcea2dabfca02272b0ee2354.png";

@@ -1,4 +1,4 @@
-import { readJpcl } from "./jpcl.ts";
+import { loadSync } from "jpcl-lang";
 
 interface GifFile {
     name: string;
@@ -10,12 +10,12 @@ interface GifDirectory {
     files: GifFile[];
 }
 
-const { header: { gif_base: base }, sections } = readJpcl<
-    { gif_base: string },
-    { path: string; boop: GifFile[]; hug: GifDirectory; kiss: GifDirectory }
->(new URL("./files.jp", import.meta.url));
-const general = sections.general_commands;
-const yuri = sections.yuri_commands;
+const { gif_base: base, general_commands: general, yuri_commands: yuri } =
+    loadSync(new URL("./files.jp", import.meta.url)) as {
+        gif_base: string;
+        general_commands: { path: string; boop: GifFile[] };
+        yuri_commands: { hug: GifDirectory; kiss: GifDirectory };
+    };
 
 function resolveGifs({ path, files }: GifDirectory) {
     return files.map(({ name, source }) => ({

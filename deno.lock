@@ -6,6 +6,7 @@
     "npm:discord.js@14.28.1": "14.28.1",
     "npm:drizzle-orm@1.0.0-rc.6": "1.0.0-rc.6",
     "npm:gifenc@1.0.3": "1.0.3",
+    "npm:jpcl-lang@2.0.0": "2.0.0",
     "npm:prettier@3.10.1": "3.10.1"
   },
   "npm": {
@@ -199,6 +200,10 @@
     "gifenc@1.0.3": {
       "integrity": "sha512-xdr6AdrfGBcfzncONUOlXMBuc5wJDtOueE3c5rdG0oNgtINLD+f2iFZltrBRZYzACRbKr+mSVU/x98zv2u3jmw=="
     },
+    "jpcl-lang@2.0.0": {
+      "integrity": "sha512-n99Fj10ntxhu83lcnhgIZ/PAMwSgs4zpamOM73Uy5gtCQlvBYIkEnGFIxwTGGRo+zvh+oY4W7RNFErNxF9uuAQ==",
+      "bin": true
+    },
     "lodash.snakecase@4.1.1": {
       "integrity": "sha512-QZ1d4xoBHYUeuouhEq3lk3Uq7ldgyFXGBhg04+oRLnIz8o9T65Eh+8YdroUwn846zchkA9yDsDl5CVVaV2nqYw=="
     },
@@ -235,6 +240,7 @@
       "npm:discord.js@14.28.1",
       "npm:drizzle-orm@1.0.0-rc.6",
       "npm:gifenc@1.0.3",
+      "npm:jpcl-lang@2.0.0",
       "npm:prettier@3.10.1"
     ]
   }
