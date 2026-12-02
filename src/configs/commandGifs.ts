@@ -1,3 +1,5 @@
+import { readJpcl } from "./jpcl.ts";
+
 interface GifFile {
     name: string;
     source: string;
@@ -8,29 +10,12 @@ interface GifDirectory {
     files: GifFile[];
 }
 
-// Unindented keys start fields. Values use JSON syntax with optional bare object keys.
-function parseFields<T>(body: string): T {
-    const fields = [...body.matchAll(/^(\w+):[ \t]*/gm)];
-    return Object.fromEntries(fields.map(([field, key], index) => {
-        const start = fields[index].index! + field.length;
-        const end = fields[index + 1]?.index ?? body.length;
-        const value = body.slice(start, end).replace(
-            /"(?:\\.|[^"\\])*"|(\b\w+)(?=\s*:)/g,
-            (token, bareKey) => bareKey ? JSON.stringify(bareKey) : token,
-        );
-        return [key, JSON.parse(value)];
-    })) as T;
-}
-
-const config = Deno.readTextFileSync(new URL("./files.jp", import.meta.url));
-const [header, ...sections] = config.split(/^\[(\w+)\][ \t]*\r?$/m);
-const { gif_base: base } = parseFields<{ gif_base: string }>(header);
-const general = parseFields<{ path: string; boop: GifFile[] }>(
-    sections[sections.indexOf("general_commands") + 1],
-);
-const yuri = parseFields<{ hug: GifDirectory; kiss: GifDirectory }>(
-    sections[sections.indexOf("yuri_commands") + 1],
-);
+const { header: { gif_base: base }, sections } = readJpcl<
+    { gif_base: string },
+    { path: string; boop: GifFile[]; hug: GifDirectory; kiss: GifDirectory }
+>(new URL("./files.jp", import.meta.url));
+const general = sections.general_commands;
+const yuri = sections.yuri_commands;
 
 function resolveGifs({ path, files }: GifDirectory) {
     return files.map(({ name, source }) => ({

@@ -6,15 +6,15 @@
 
 // Reaction preference layer — three scopes (user, guild, PK system) all stored
 // the same way: a `disabled_emojis` array of *titles* (not raw emoji strings).
-// We store titles because emoji-config.json is the source of truth for what
+// We store titles because emoji-config.jp is the source of truth for what
 // emoji corresponds to what name — if we ever swap the lesbian flag emoji for
 // a better one, the user's "Lesbian Flag" opt-out keeps working.
 //
-// The actual reaction-fire decision is the isReactionAllowed gate at the bottom.
+// The actual reaction-fire decision is the getDisabledReactionTitles lookup at the bottom.
 // Everything above it is plumbing for getting/setting prefs at each scope.
 
 import { readRecord, updateRecord, type ReactionData } from "./dataManager.ts";
-import emojiConfigData from "../configs/emoji-config.json" with {type: "json"};
+import { emojiConfig } from "../configs/emojiConfig.ts";
 
 // Re-exported so callers don't have to know that the type lives in dataManager.
 // Same pattern as identityManager — this file is the public surface for
@@ -22,17 +22,6 @@ import emojiConfigData from "../configs/emoji-config.json" with {type: "json"};
 export type { ReactionData };
 
 // ─── Emoji config helpers ─────────────────────────────────────────────────────
-
-// Mirror of one entry in configs/emoji-config.json. The JSON import is
-// statically typed as `any` by default, so we cast through this interface
-// to get autocomplete elsewhere in the codebase.
-interface EmojiConfig {
-    emoji: string; // the actual unicode/custom emoji to fire
-    title: string; // human-readable name, used as the opt-out key
-    keywords: string[]; // trigger words scanned in messageCreate
-}
-
-const emojiConfig: EmojiConfig[] = emojiConfigData as EmojiConfig[];
 
 /** All known emoji titles, in config order. Used to "disable everything". */
 export const ALL_EMOJI_TITLES: string[] = emojiConfig.map((e) => e.title);

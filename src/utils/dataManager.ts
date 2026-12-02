@@ -19,7 +19,7 @@ export interface IdentityData {
 }
 
 export interface ReactionData {
-    /** Emoji titles (matching emoji-config.json "title" field) that are blocked. */
+    /** Emoji titles (matching emoji-config.jp "title" field) that are blocked. */
     disabled_emojis: string[];
 }
 

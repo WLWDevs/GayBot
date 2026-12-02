@@ -15,7 +15,7 @@ import {
     MessageFlags,
 } from "discord.js";
 import { loadImage } from "@napi-rs/canvas";
-import flagConfig from "../configs/gaypfp/flags.json" with {type: "json"};
+import { readJpcl } from "../configs/jpcl.ts";
 import {
     renderPride,
     type Cutout,
@@ -28,7 +28,9 @@ interface FlagEntry {
     colours: string[];
 }
 
-const flags: Record<string, FlagEntry> = flagConfig;
+const { sections: flags } = readJpcl<never, FlagEntry>(
+    new URL("../configs/flags.jp", import.meta.url),
+);
 
 const botIcon =
     "https://cdn.discordapp.com/avatars/1475380726643032064/c86c2351bcea2dabfca02272b0ee2354.png";

@@ -5,7 +5,7 @@ gif_base: "https://api.gaybot.site/gifs"
 path: "/boop"
 boop: [
     {
-        name: "1.gif"
+        name: "1.gif",
         source: "Unknown"
     }
 ]

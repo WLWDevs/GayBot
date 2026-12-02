@@ -1,3 +1,5 @@
+/// <reference path="../types/gifenc.d.ts" />
+
 /*
  * src/utils/prideRenderer.ts
  * Copyright (c) 2026 Aria Rees & Clove Nytrix Doughmination Twilight

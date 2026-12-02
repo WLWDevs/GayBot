@@ -18,17 +18,9 @@
 // the event handler.
 
 import { Message, PartialMessage } from "discord.js";
-import emojiConfigData from "../configs/emoji-config.json" with {type: "json"};
+import { emojiConfig } from "../configs/emojiConfig.ts";
 import { getDisabledReactionTitles } from "./reactionPreferences";
 import chalk from "chalk";
-
-// Shape of one entry in configs/emoji-config.json. JSON imports land as
-// `any`, so we cast through this interface for autocomplete downstream.
-interface EmojiConfig {
-    emoji: string; // the emoji string to react with
-    title: string; // human-readable name — the opt-out key
-    keywords: string[]; // trigger words/phrases to match against message text
-}
 
 export interface ReactionQueueEntry {
     message: Message | PartialMessage;
@@ -55,7 +47,6 @@ export interface ReactionQueueEntry {
 // want to re-parse the JSON for every incoming message. If the config
 // changes at runtime (which it doesn't, currently), this would need a
 // reload mechanism.
-const emojis: EmojiConfig[] = emojiConfigData as EmojiConfig[];
 
 // Matches message content against the keyword config and spits out the
 // emojis that should fire. This is the hot path for every message we see,
@@ -63,13 +54,13 @@ const emojis: EmojiConfig[] = emojiConfigData as EmojiConfig[];
 // per keyword — that's 30ish emojis × a handful of keywords each × however
 // many messages the server gets per second. Not catastrophic, but not free.
 export class KeywordChecker {
-    // Held as an instance field (rather than using the module-level `emojis`
+    // Held as an instance field (rather than using the module-level `emojiConfig`
     // directly) mostly so tests could inject a different config if we ever
     // needed them. Currently it's just the imported JSON.
-    private emojiMap: EmojiConfig[];
+    private emojiMap: typeof emojiConfig;
 
     constructor() {
-        this.emojiMap = emojis;
+        this.emojiMap = emojiConfig;
     }
 
     /** Returns matched { emoji, title } pairs for a given message string. */

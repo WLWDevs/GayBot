@@ -1,4 +1,5 @@
 [Gay]
+title: "Gay Flag"
 emoji: "🏳️‍🌈"
 keywords: [
     "gay",
@@ -18,6 +19,7 @@ keywords: [
 ]
 
 [Lesbian]
+title: "Lesbian Flag"
 emoji: "<:lesbian:1475961765824299241>"
 keywords: [
     "lesb",
@@ -45,6 +47,7 @@ emoji: "<:lesBean:1475961756651229461>"
 keywords: ["lesbean", "les bean", "les-bean", "bean", "beanie"]
 
 [Transgender]
+title: "Trans Flag"
 emoji: "🏳️‍⚧️"
 keywords: [
     "trans",
@@ -63,10 +66,12 @@ keywords: [
 ]
 
 [Bisexual]
+title: "Bisexual Flag"
 emoji: "<:bisexual:1475961720278356130>"
 keywords: ["bi", "bisexual"]
 
 [Non-Binary]
+title: "Non-Binary Flag"
 emoji: "<:nonBinary:1475961794240708769>"
 keywords: [
     "nb",
@@ -78,22 +83,27 @@ keywords: [
 ]
 
 [Aromantic]
+title: "Aromantic Flag"
 emoji: "<:aromantic:1475961701865357332>"
 keywords: ["aro", "aromantic", "aroace"]
 
 [Omnisexual]
+title: "Omnisexual Flag"
 emoji: "<:omnisexual:1475961806072709315>"
 keywords: ["omni", "omnisexual"]
 
 [Pansexual]
+title: "Pansexual Flag"
 emoji: "<:pansexual:1475961817594466325>"
 keywords: ["pan", "pansexual", "panromantic", "pan-spec"]
 
 [Asexual]
+title: "Asexual Flag"
 emoji: "<:asexual:1475961711822376990>"
 keywords: ["ace", "asexual", "demi", "grey-ace", "aroace", "a-spec"]
 
 [Genderfluid]
+title: "Genderfluid Flag"
 emoji: "<:genderfluid:1475961739706368163>"
 keywords: ["genderfluid", "fluidgender", "gfluid", "mangle"]
 
@@ -159,6 +169,7 @@ emoji: "<:neruBlush:1486642655583670302>"
 keywords: ["neru", "akita", "baka", "zako", "tsumanne"]
 
 [British]
+title: "British Flag"
 emoji: "🇬🇧"
 keywords: ["cuppa", "queen", "british", "bri'ish", "grian", "mumbo"]
 

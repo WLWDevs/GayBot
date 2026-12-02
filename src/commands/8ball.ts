@@ -10,9 +10,11 @@ import {
     ChatInputCommandInteraction,
     EmbedBuilder,
 } from "discord.js";
-import responses from "../configs/8ball.json" with {type: "json"};
+import { readJpcl } from "../configs/jpcl.ts";
 
-// /8ball — ported from the Sandrone bot. Answers live in configs/8ball.json.
+const { header: { responses } } = readJpcl<{ responses: string[] }>(
+    new URL("../configs/8ball.jp", import.meta.url),
+);
 
 const botIcon =
     "https://cdn.discordapp.com/avatars/1475380726643032064/c86c2351bcea2dabfca02272b0ee2354.png";

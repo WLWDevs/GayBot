@@ -55,7 +55,7 @@ src/
 ├─ handlers/           # Command + error registration
 ├─ utils/              # Logger, banner rotator, identity manager, etc.
 ├─ pk/  + plural/      # PluralKit and Plural client + cache + resolver
-└─ configs/            # Static reaction/emoji JSON
+└─ configs/            # Static JPCL configuration
 ```
 
 ## Tech Stack
